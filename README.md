@@ -12,6 +12,12 @@ VODKA (by **skuza**) is a high-performance standalone Windows x64 fork of `larp`
 - Support development: [Ko-fi](https://ko-fi.com/skuza)
 - Mirror (code and releases, used by the launcher when GitHub is down): [git.gtahub.st/skuza/vodka](https://git.gtahub.st/skuza/vodka)
 
+> **This build** carries the `LARP_NV_FEATURES` patch from issue #1514 — DLSS,
+> Ray Reconstruction, Frame Generation and Reflex gated behind one environment
+> switch so they can run on an AMD host whose vendor queries are covered by a
+> scoped Streamline GPU spoof (e.g. RX 9070 XT + NeuralHub). See
+> [NV-FEATURES.md](NV-FEATURES.md).
+
 ## Requirements
 
 - **NVIDIA GeForce RTX** is the tested Windows configuration. **AMD Radeon RDNA 2 and newer** support is experimental. Start with FSR and leave NVIDIA features off. GPUs without mesh shaders may show missing objects. Intel graphics remain unverified.

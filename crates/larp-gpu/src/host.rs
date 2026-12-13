@@ -2151,6 +2151,14 @@ fn create(usage: HostUse) -> windows::core::Result<Host> {
         larp_shader::emit::set_host_nvidia(nvidia);
         larp_shader::emit::set_host_amd(amd);
         larp_shader::emit::set_host_rdna2(rdna2);
+        // Feature gating only (DLSS, RR, FG, Reflex): an NVIDIA adapter, or one forced with
+        // LARP_NV_FEATURES on a Radeon host whose vendor queries are covered by a scoped
+        // Streamline GPU spoof (vodka #1514). The shader emitter keeps reading HOST_NVIDIA,
+        // so emission and the translation cache stay RDNA-exact whatever this flag says.
+        let nv_features = nvidia || std::env::var("LARP_NV_FEATURES")
+            .ok()
+            .is_some_and(|v| !v.trim().eq_ignore_ascii_case("off"));
+        larp_shader::emit::set_feature_nvidia(nv_features);
         if amd {
             crate::pipeline::set_glass_safe_device(desc.DeviceId);
         }
@@ -2167,7 +2175,7 @@ fn create(usage: HostUse) -> windows::core::Result<Host> {
             rdna2,
             "host device: selected hardware adapter"
         );
-        if nvidia {
+        if nvidia || nv_features {
             if usage.needs_streamline(crate::xefg::on()) {
                 crate::streamline::init(&device);
             }
