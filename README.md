@@ -257,6 +257,7 @@ cargo build --release         # target/release/larp-launcher.exe
 ```
 
 Copy `larp-launcher.exe` next to your `vodka.exe`, `data`, `cache`, `mods` and `shader-replace` folders and double-click it. The launcher treats that folder as its home — the current-directory files, not `%APPDATA%` — and reads or writes `launcher-config.json` there (the working directory counts too when you start it from a terminal). Unmanaged `LARP_*` variables pass through to `vodka.exe`, so set `LARP_NV_FEATURES=1` in your user or system environment to unlock DLSS, Ray Reconstruction, Frame Generation and Reflex on an AMD host. See [NV-FEATURES.md](NV-FEATURES.md).
+An accompanying script **`run-nr-spoof.bat`** ships in the repository root. Drop it next to `larp-launcher.exe`/`vodka.exe` and double-click it: it cd's into that folder, sets `LARP_NV_FEATURES=1` (optional extra knobs are included commented-out) and starts the launcher GUI, falling back to `vodka.exe` when no launcher is beside it. The Runtimes page needs no folder change — it always installs into the parent directory of `larpExe`, which is where those folders belong.
 
 Keep `shader-replace` beside `vodka.exe` when moving a build. If you use a custom Cargo target directory, build with that directory selected to stage the matching shaders. You can also point `LARP_SHADER_REPLACE` to an existing compiled shader folder.
 
