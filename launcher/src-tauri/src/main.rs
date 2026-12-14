@@ -496,7 +496,15 @@ fn main() {
                 .ok()
                 .and_then(|exe| exe.parent().map(Path::to_owned))
                 .filter(|dir| portable_directory(dir));
+            // When the executable's own folder is not an install directory, a working
+            // directory that is one wins too: starting the launcher from a terminal inside
+            // an install folder should keep its files there instead of in AppData.
+            let cwd_install = std::env::current_dir()
+                .ok()
+                .filter(|dir| portable_directory(dir));
             let base = if let Some(dir) = portable {
+                dir
+            } else if let Some(dir) = cwd_install {
                 dir
             } else if use_legacy_directory(legacy, cfg!(debug_assertions)) {
                 legacy.to_owned()
@@ -585,8 +593,15 @@ fn release_only_reuses_an_existing_legacy_configuration() {
     assert!(use_legacy_directory(&old, false));
 }
 
+/// A directory that hosts an install: the launcher's own configuration, the portable marker,
+/// or any folder with `vodka.exe` in it. The last case lets a runtime folder become the
+/// launcher home without creating a marker file: configuration, data and cache are read from
+/// and written to that folder instead of `%APPDATA%`. (Double-clicking an executable sets the
+/// working directory to its own folder, so both checks agree in the common case.)
 fn portable_directory(dir: &Path) -> bool {
-    dir.join("launcher-config.json").is_file() || dir.join("vodka-portable.txt").is_file()
+    dir.join("launcher-config.json").is_file()
+        || dir.join("vodka-portable.txt").is_file()
+        || dir.join("vodka.exe").is_file()
 }
 
 #[test]
@@ -600,6 +615,12 @@ fn portable_mode_accepts_a_marker_or_an_existing_configuration() {
     assert!(!dir.join("launcher-config.json").exists());
     fs::remove_file(&marker).unwrap();
     fs::create_dir(&marker).unwrap();
+    assert!(!portable_directory(dir));
+    // A folder holding vodka.exe is an install directory on its own.
+    let exe = dir.join("vodka.exe");
+    fs::write(&exe, b"").unwrap();
+    assert!(portable_directory(dir));
+    fs::remove_file(&exe).unwrap();
     assert!(!portable_directory(dir));
     fs::write(dir.join("launcher-config.json"), b"{}").unwrap();
     assert!(portable_directory(dir));

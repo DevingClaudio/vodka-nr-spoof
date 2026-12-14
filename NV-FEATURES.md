@@ -26,8 +26,11 @@ cache with NV-targeted output on a Radeon host. So this patch splits the two:
 LARP_NV_FEATURES=1            # any value other than "off" enables the feature gate
 ```
 
-- Set it in the environment VODKA inherits (launcher, or `vodka.exe`'s process
-  env). Default: off; `off` (case-insensitive) disables it explicitly.
+- Set it in the environment VODKA inherits. Default: off; `off` (case-insensitive)
+  disables it explicitly. Unmanaged `LARP_*` variables pass through from the GUI
+  launcher, so setting `LARP_NV_FEATURES=1` as a user or system environment
+  variable reaches `vodka.exe`; a terminal launch (`LARP_NV_FEATURES=1 vodka.exe`,
+  or exporting it first) works the same.
 - Requirements as with the mod itself: Windows 11 + DX12, a Streamline GPU spoof
   active on the host (NeuralHub `GpuSpoof=Streamline`), Adrenalin 26.1.1+.
 - Shaders still compile for RDNA — only the *feature gates* think NVIDIA.

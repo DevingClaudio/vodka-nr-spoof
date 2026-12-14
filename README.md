@@ -32,7 +32,7 @@ For a per-user Windows installation, download `VODKA-Setup.exe` and `SHA256SUMS.
 
 For a portable installation, download `vodka-win64.zip` and `SHA256SUMS.txt` from the same release. Compare the listed hash with the output of `Get-FileHash -Algorithm SHA256 .\vodka-win64.zip`, then extract the ZIP to a writable folder outside your game directory.
 
-To keep launcher settings beside the executable, create an empty file named `vodka-portable.txt` next to `vodka-launcher.exe` before first launch. Existing saves and settings stay where they are.
+To keep launcher settings beside the executable, create an empty file named `vodka-portable.txt` next to `vodka-launcher.exe` before first launch. Existing saves and settings stay where they are. A folder with `vodka.exe` in it counts as an install directory too — drop the launcher in such a folder, or start it from a terminal whose working directory holds one, and its configuration, data and cache live there instead of `%APPDATA%`. The marker file only forces that choice for a folder without `vodka.exe`.
 
 New installations follow the Windows display language. Choose **Settings → Game & Paths → Launcher Language** to switch languages or return to **System Default**. This setting only changes the launcher. The game has its own text and subtitle setting.
 
@@ -245,6 +245,18 @@ Run checks from the repository root in PowerShell. The launcher check installs t
 .\scripts\check.ps1 -Scope Launcher   # Launcher only
 .\scripts\tests\build-release.ps1     # Temporary packaging fixtures
 ```
+
+To build and run the launcher itself, install its frontend dependencies once and then build it from `launcher`:
+
+```powershell
+cd launcher
+pnpm install
+pnpm build                    # web UI into launcher/dist
+cd src-tauri
+cargo build --release         # target/release/larp-launcher.exe
+```
+
+Copy `larp-launcher.exe` next to your `vodka.exe`, `data`, `cache`, `mods` and `shader-replace` folders and double-click it. The launcher treats that folder as its home — the current-directory files, not `%APPDATA%` — and reads or writes `launcher-config.json` there (the working directory counts too when you start it from a terminal). Unmanaged `LARP_*` variables pass through to `vodka.exe`, so set `LARP_NV_FEATURES=1` in your user or system environment to unlock DLSS, Ray Reconstruction, Frame Generation and Reflex on an AMD host. See [NV-FEATURES.md](NV-FEATURES.md).
 
 Keep `shader-replace` beside `vodka.exe` when moving a build. If you use a custom Cargo target directory, build with that directory selected to stage the matching shaders. You can also point `LARP_SHADER_REPLACE` to an existing compiled shader folder.
 
