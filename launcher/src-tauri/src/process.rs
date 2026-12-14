@@ -369,6 +369,13 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
         }
     }
     child.env("LARP_LOG", "info").env("NO_COLOR", "1");
+    // Per-launch NV-feature unlock: Ray Reconstruction, Frame Generation and Reflex are gated
+    // behind this flag (NV-FEATURES.md). Not managed -- an existing `LARP_NV_FEATURES` passes
+    // through untouched -- so the launcher sets it for every launch it makes unless the user
+    // already provides one (globally, or from a script such as run-nr-spoof.bat), which wins.
+    if !std::env::var_os("LARP_NV_FEATURES").is_some() {
+        child.env("LARP_NV_FEATURES", "1");
+    }
     if kind == Kind::Profile {
         return Ok(child);
     }
@@ -2125,7 +2132,7 @@ mod tests {
     }
 
     /// These overrides pass through unless the user explicitly selects a mode.
-    const OPTIONAL_OVERRIDES: &[&str] = &["LARP_D3D12_DRED", "LARP_DUALSENSE", "LARP_DS_SDL"];
+    const OPTIONAL_OVERRIDES: &[&str] = &["LARP_D3D12_DRED", "LARP_DUALSENSE", "LARP_DS_SDL", "LARP_NV_FEATURES"];
 
     /// Every `"LARP_*"` key literal in `prepare_command`'s source, so a key added there later
     /// without adding it to [`MANAGED_LARP_ENV_KEYS`] fails this test.
