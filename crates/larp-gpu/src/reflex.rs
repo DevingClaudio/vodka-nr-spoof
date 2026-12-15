@@ -344,7 +344,9 @@ pub(crate) fn interface() -> Result<Query, String> {
 
 fn load() -> Result<Api, String> {
     let host = crate::host::host().ok_or("no host device")?;
-    if !larp_shader::emit::host_nvidia() {
+    // Feature gate (vodka #1514): an NVIDIA adapter, or one forced on by
+    // LARP_NV_FEATURES on a Radeon host covered by a scoped Streamline spoof.
+    if !(larp_shader::emit::host_nvidia() || larp_shader::emit::feature_nvidia()) {
         return Err("Reflex requires an NVIDIA adapter".to_owned());
     }
     let query = interface()?;

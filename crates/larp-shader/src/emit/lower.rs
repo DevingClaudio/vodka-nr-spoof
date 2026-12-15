@@ -3121,6 +3121,23 @@ pub fn host_nvidia() -> bool {
     HOST_NVIDIA.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// Feature gating, separate from `HOST_NVIDIA`: whether the DLSS, RR, FG and Reflex gates
+/// treat the host as NVIDIA's even when the adapter itself is not. Set at host init from
+/// `LARP_NV_FEATURES` (vodka #1514) for a Radeon host whose vendor queries are covered by a
+/// scoped Streamline GPU spoof. The shader emitter keeps reading `HOST_NVIDIA`, so emission
+/// and the translation cache stay RDNA-exact whatever this flag says.
+static FEATURE_NVIDIA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether the DLSS feature family may run on this host (see `FEATURE_NVIDIA`).
+pub fn set_feature_nvidia(on: bool) {
+    FEATURE_NVIDIA.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether a feature gate of the DLSS family may run on this host ([`set_feature_nvidia`]).
+pub fn feature_nvidia() -> bool {
+    FEATURE_NVIDIA.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 #[cfg(test)]
 thread_local! {
     /// For tests on this thread: whether user-data rows add the host's zero
